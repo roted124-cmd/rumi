@@ -23,7 +23,7 @@ const missions = [
  {id:"city",title:"Around town",pl:"Miasto",emoji:"🏙️",desc:"Places near you!",words:[["🏫","school","szkoła"],["🏥","hospital","szpital"],["🌳","park","park"],["📚","library","biblioteka"],["🛒","shop","sklep"],["🍽️","restaurant","restauracja"]],q:"Where can you borrow books?",a:["shop","park","library","hospital"],correct:"library"}
 ];
 const $=s=>document.querySelector(s);
-const defaults={stars:0,done:[],days:[],pin:"1234",name:"Superstar",aiEndpoint:"",reviews:{},sessions:0,wordsLearned:0,reviewed:0,dailyGoal:5};
+const defaults={stars:0,done:[],days:[],pin:"1234",name:"Superstar",aiEndpoint:"https://rumi-tutor-api.onrender.com",reviews:{},sessions:0,wordsLearned:0,reviewed:0,dailyGoal:5};
 const load=()=>{try{return {...defaults,...JSON.parse(localStorage.getItem("rumi20")||localStorage.getItem("rumi50")||localStorage.getItem("rumi30")||"{}")}}catch{return {...defaults}}};
 let data=load(),current=null,quizDone=false;
 let chatHistory=[];
