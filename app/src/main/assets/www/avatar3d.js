@@ -37,8 +37,8 @@ if (canvas) {
     capsule(avatar,hair,[.39,2.04,-.03],[.51,1.17,-.08],.16,.1);
     capsule(avatar,hairPink,[-.48,1.78,.01],[-.54,1.25,.0],.045,.025);
     // Face: large friendly eyes, brows, nose and animated mouth.
-    ball(avatar,white,[-.18,1.99,.342],[.105,.14,.045]);ball(avatar,white,[.18,1.99,.342],[.105,.14,.045]);
-    ball(avatar,iris,[-.17,1.98,.382],[.052,.08,.025]);ball(avatar,iris,[.19,1.98,.382],[.052,.08,.025]);
+    const eyeL=ball(avatar,white,[-.18,1.99,.342],[.105,.14,.045]);const eyeR=ball(avatar,white,[.18,1.99,.342],[.105,.14,.045]);
+    const pupilL=ball(avatar,iris,[-.17,1.98,.382],[.052,.08,.025]);const pupilR=ball(avatar,iris,[.19,1.98,.382],[.052,.08,.025]);
     ball(avatar,white,[-.185,2.02,.405],[.018,.025,.012]);ball(avatar,white,[.175,2.02,.405],[.018,.025,.012]);
     capsule(avatar,dark,[-.28,2.17,.34],[-.1,2.19,.35],.018);capsule(avatar,dark,[.1,2.19,.35],[.28,2.17,.34],.018);
     ball(avatar,skinShade,[0,1.88,.39],[.045,.035,.035]);
@@ -56,7 +56,7 @@ if (canvas) {
     const star=new THREE.Mesh(new THREE.OctahedronGeometry(.105,0),mat(0xffd76b,.28,.25));star.position.set(0,1.35,.27);avatar.add(star);
 
     const floor=new THREE.Mesh(new THREE.CircleGeometry(1.35,48),new THREE.MeshBasicMaterial({color:0x7e5ce8,transparent:true,opacity:.13}));floor.rotation.x=-Math.PI/2;floor.position.y=.015;floor.scale.set(1.2,.7,1);scene.add(floor);
-    let mode='idle',start=performance.now(),concertOn=false;
+    let mode='idle',start=performance.now(),concertOn=false,mood='happy',blinkAt=0,blinkUntil=0;
     const clock=new THREE.Clock();
     const concertLights=[new THREE.PointLight(0xff4fa3,0,10),new THREE.PointLight(0x62d9ff,0,10),new THREE.PointLight(0xffd76b,0,10)];
     concertLights[0].position.set(-2,3,2);concertLights[1].position.set(2,2.5,-1);concertLights[2].position.set(0,4,1);
@@ -81,11 +81,15 @@ if (canvas) {
     const wrap=canvas.parentElement;if(wrap){if(getComputedStyle(wrap).position==='static')wrap.style.position='relative';wrap.appendChild(controls);}
     function resize(){const w=canvas.clientWidth||360,h=canvas.clientHeight||300;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
     if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize',resize);resize();
-    window.addEventListener('rumi-action',e=>{mode=e.detail?.action||'idle';start=performance.now();if(e.detail?.text)document.getElementById('avatarSpeech').textContent=e.detail.text;});
+    window.addEventListener('rumi-action',e=>{const d=e.detail||{};mode=d.action||'idle';start=performance.now();if(d.mood)mood=d.mood;if(d.text)document.getElementById('avatarSpeech').textContent=d.text;});
     function animate(){
       requestAnimationFrame(animate);
       const t=clock.getElapsedTime(),p=(performance.now()-start)/1000;
       const baseBob=.035*Math.sin(t*2.2);
+      if(t>blinkAt){blinkUntil=t+.13;blinkAt=t+2.2+Math.random()*2.8;}
+      const blink=t<blinkUntil?.12:1;eyeL.scale.y=.14*blink;eyeR.scale.y=.14*blink;pupilL.scale.y=.08*blink;pupilR.scale.y=.08*blink;
+      mouth.scale.x=mood==='surprised'?.045:mood==='proud'?.085:.07;
+      mouth.position.y=mood==='curious'?1.765:1.78;
       avatar.position.y=baseBob;
       avatar.rotation.y=.08*Math.sin(t*.65);
       avatar.rotation.x=.018*Math.sin(t*1.4);
@@ -96,7 +100,10 @@ if (canvas) {
       if(mode==='walk'){leftArm.rotation.z=.42*Math.sin(t*7);rightArm.rotation.z=-.42*Math.sin(t*7);avatar.position.y=.025+Math.abs(Math.sin(t*7))*.045;avatar.rotation.z=.025*Math.sin(t*7);}
       if(mode==='jump'){avatar.position.y=baseBob+Math.max(0,Math.sin(Math.min(p,1.1)*Math.PI))*0.58;leftArm.rotation.z=.95;rightArm.rotation.z=-.95;if(p>1.2)mode='idle';}
       if(mode==='dance'){const beat=t*7;avatar.position.y=.04+Math.abs(Math.sin(beat))*.12;avatar.rotation.z=.12*Math.sin(beat);avatar.rotation.y=.24*Math.sin(beat*.5);leftArm.rotation.z=.8*Math.sin(beat);rightArm.rotation.z=-.8*Math.sin(beat+Math.PI*.5);if(p>8){mode='idle';avatar.rotation.z=0;}}
-      if(mode==='listen'){avatar.rotation.x=.06;}
+      if(mode==='listen'||mood==='curious'){avatar.rotation.x=.075;avatar.rotation.z=.035;}
+      if(mood==='surprised'&&mode==='idle'){mouth.scale.y=.07;}
+      if(mode==='cheer'){leftArm.rotation.z=1.05+Math.sin(p*8)*.16;rightArm.rotation.z=-1.05-Math.sin(p*8)*.16;avatar.position.y=baseBob+Math.abs(Math.sin(p*7))*.12;if(p>2.8)mode='idle';}
+      if(mode==='pose'){rightArm.rotation.z=-.85;leftArm.rotation.z=.25;avatar.rotation.y=.18;if(p>2.5){mode='idle';avatar.rotation.y=0;}}
       else if(mode!=='celebrate')avatar.rotation.x=.018*Math.sin(t*1.4);
       if(mode==='talk'){mouth.scale.y=.018+.055*Math.abs(Math.sin(t*12));}else mouth.scale.y=.018;
       const concert=mode==='concert'||concertOn;
