@@ -37,7 +37,7 @@ if (canvas) {
       activeModelAction.reset().fadeIn(0.18).play();
     }
     const modelLoader = new GLTFLoader();
-    modelLoader.load('./models/rumi_kpop_demon_hunters%20(1).glb', gltf => {
+    modelLoader.load('./models/riya.glb', gltf => {
       const root = gltf.scene;
       const bounds = new THREE.Box3().setFromObject(root);
       const size = bounds.getSize(new THREE.Vector3());
@@ -146,9 +146,9 @@ if (canvas) {
       const lipLevel=speechActive?(0.12+0.58*(0.5+0.5*Math.sin(t*17))+0.22*speechBoundaryPulse):0;
       for(const target of mouthMorphTargets){
         const n=target.name;
-        const isOpen=/mouth.?open|jaw.?open|viseme.?aa|viseme.?oh|phoneme.?aa/i.test(n);
-        const isWide=/viseme.?ee|viseme.?ih|mouth.?wide/i.test(n);
-        const isRound=/viseme.?ou|viseme.?oo|mouth.?pucker/i.test(n);
+        const isOpen=/mouth.?open|jaw.?open|viseme.?aa|viseme.?oh|phoneme.?aa|^v_open$|^v_lip_open$|jaw_open/i.test(n);
+        const isWide=/viseme.?ee|viseme.?ih|mouth.?wide|^v_wide$|^v_dental_lip$|^v_affricate$/i.test(n);
+        const isRound=/viseme.?ou|viseme.?oo|mouth.?pucker|mouth.?funnel|^v_tight_o$|^v_tight$|^v_explosive$/i.test(n);
         target.influences[target.index]=speechActive?(isOpen?lipLevel:isWide?lipLevel*.42:isRound?lipLevel*.28:0):0;
       }
       for(const jaw of jawBones) jaw.bone.rotation.x=jaw.baseX+(speechActive?lipLevel*.16:0);
