@@ -15,6 +15,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Python for character conversion
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download and convert Riya model for Android
+        run: |
+          python -m pip install --upgrade pip gdown
+          mkdir -p work/source work/output app/src/main/assets/www/models
+          gdown 'https://drive.google.com/uc?id=13RY7ZFgbOI12-nJFXNBzqVjgPEwX-Sov' -O work/source/source.zip
+          unzip -q work/source/source.zip -d work/source/unpacked
+          FBX="$(find work/source/unpacked -type f -iname '*.fbx' | head -n 1)"
+          test -n "$FBX"
+          curl -L --fail --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/blender-4.2.0-linux-x64/blender" --background --python scripts/convert_fbx_to_glb.py -- "$FBX" "$GITHUB_WORKSPACE/app/src/main/assets/www/models/riya.glb" "$GITHUB_WORKSPACE/work/output/riya-inspection.txt"
+          ls -lh app/src/main/assets/www/models/riya.glb
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
