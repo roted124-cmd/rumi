@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js';
 
 const canvas = document.getElementById('rumiCanvas');
 if (canvas) {
@@ -19,6 +20,40 @@ if (canvas) {
     const pink = new THREE.PointLight(0xff72c7, 10, 7); pink.position.set(2, 1, 2); scene.add(pink);
 
     const avatar = new THREE.Group(); scene.add(avatar);
+    const modelHolder = new THREE.Group(); scene.add(modelHolder);
+    let modelMixer = null, modelClips = [], activeModelAction = null;
+    function playModelAction(action) {
+      if (!modelMixer || !modelClips.length) return;
+      const keys = action === 'wave' ? ['wave','hello','greet'] :
+        action === 'dance' || action === 'concert' ? ['dance','concert','perform'] :
+        action === 'walk' ? ['walk','run'] :
+        action === 'jump' ? ['jump'] : ['idle','stand'];
+      const clip = modelClips.find(c => keys.some(k => c.name.toLowerCase().includes(k))) || modelClips[0];
+      if (activeModelAction && activeModelAction.getClip() === clip) { activeModelAction.reset().play(); return; }
+      if (activeModelAction) activeModelAction.fadeOut(0.18);
+      activeModelAction = modelMixer.clipAction(clip);
+      activeModelAction.reset().fadeIn(0.18).play();
+    }
+    const modelLoader = new GLTFLoader();
+    modelLoader.load('./models/rumi_kpop_demon_hunters%20(1).glb', gltf => {
+      const root = gltf.scene;
+      const bounds = new THREE.Box3().setFromObject(root);
+      const size = bounds.getSize(new THREE.Vector3());
+      const center = bounds.getCenter(new THREE.Vector3());
+      const height = Math.max(size.y, 0.001);
+      root.scale.setScalar(2.7 / height);
+      root.position.set(-center.x * root.scale.x, -bounds.min.y * root.scale.y, -center.z * root.scale.z);
+      modelHolder.add(root);
+      modelClips = gltf.animations || [];
+      if (modelClips.length) {
+        modelMixer = new THREE.AnimationMixer(root);
+        playModelAction('idle');
+      }
+      avatar.visible = false;
+      window.dispatchEvent(new CustomEvent('rumi-model-loaded', {detail:{animated:modelClips.length>0}}));
+    }, undefined, error => {
+      console.warn('Rumi GLB could not be loaded; using built-in 3D avatar.', error);
+    });
     const mat = (color, roughness=.65, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
     const skin=mat(0xffd7c8), skinShade=mat(0xeeb6aa), hair=mat(0x542b91,.38), hairLight=mat(0x9c62db,.36), hairPink=mat(0xf18bc9,.38), dark=mat(0x17162f,.5), violet=mat(0x7746c6,.35,.18), lilac=mat(0xc2a5ff,.35,.1), white=mat(0xffffff,.3), iris=mat(0x493080,.25), boot=mat(0x20213f,.45,.15);
     function ball(parent, material, pos, scale, seg=32){const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,24),material);m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m;}
@@ -64,7 +99,7 @@ if (canvas) {
     const stageRing=new THREE.Mesh(new THREE.TorusGeometry(1.05,.025,8,64),new THREE.MeshBasicMaterial({color:0xff8dcc,transparent:true,opacity:.0}));
     stageRing.rotation.x=Math.PI/2;stageRing.position.y=.035;scene.add(stageRing);
     function setAction(action,label){
-      mode=action;start=performance.now();
+      mode=action;start=performance.now();playModelAction(action);
       if(action==='concert'){concertOn=!concertOn;mode=concertOn?'concert':'idle';}
       if(label){const speech=document.getElementById('avatarSpeech');if(speech)speech.textContent=label;}
       window.dispatchEvent(new CustomEvent('rumi-action',{detail:{action:mode}}));
@@ -84,7 +119,7 @@ if (canvas) {
     window.addEventListener('rumi-action',e=>{const d=e.detail||{};mode=d.action||'idle';start=performance.now();if(d.mood)mood=d.mood;if(d.text)document.getElementById('avatarSpeech').textContent=d.text;});
     function animate(){
       requestAnimationFrame(animate);
-      const t=clock.getElapsedTime(),p=(performance.now()-start)/1000;
+      const delta=clock.getDelta(); if(modelMixer) modelMixer.update(delta);\n      const t=clock.elapsedTime,p=(performance.now()-start)/1000;
       const baseBob=.035*Math.sin(t*2.2);
       if(t>blinkAt){blinkUntil=t+.13;blinkAt=t+2.2+Math.random()*2.8;}
       const blink=t<blinkUntil?.12:1;eyeL.scale.y=.14*blink;eyeR.scale.y=.14*blink;pupilL.scale.y=.08*blink;pupilR.scale.y=.08*blink;
