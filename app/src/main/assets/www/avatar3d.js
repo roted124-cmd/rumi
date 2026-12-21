@@ -22,7 +22,7 @@ if (canvas) {
     const avatar = new THREE.Group(); scene.add(avatar);
     const modelHolder = new THREE.Group(); scene.add(modelHolder);
     let modelMixer = null, modelClips = [], activeModelAction = null;
-    const mouthMorphTargets = [], jawBones = [];
+    const mouthMorphTargets = [], jawBones = [], facialMorphTargets = [];
     let speechActive = false, speechBoundaryPulse = 0;
     function playModelAction(action) {
       if (!modelMixer || !modelClips.length) return;
@@ -50,8 +50,12 @@ if (canvas) {
       root.traverse(node => {
         if (node.isMesh && node.morphTargetDictionary && node.morphTargetInfluences) {
           for (const [name, index] of Object.entries(node.morphTargetDictionary)) {
-            if (/mouth|jaw|viseme|phoneme|lip/i.test(name)) {
-              mouthMorphTargets.push({ influences: node.morphTargetInfluences, name: name.toLowerCase(), index });
+            const lowerName = name.toLowerCase();
+            if (/mouth|jaw|viseme|phoneme|lip/i.test(lowerName)) {
+              mouthMorphTargets.push({ influences: node.morphTargetInfluences, name: lowerName, index });
+            }
+            if (/blink|eye.?close|eyes.?closed|smile|brow|eyebrow/i.test(lowerName)) {
+              facialMorphTargets.push({ influences: node.morphTargetInfluences, name: lowerName, index });
             }
           }
         }
@@ -151,6 +155,12 @@ if (canvas) {
       const baseBob=.035*Math.sin(t*2.2);
       if(t>blinkAt){blinkUntil=t+.13;blinkAt=t+2.2+Math.random()*2.8;}
       const blink=t<blinkUntil?.12:1;eyeL.scale.y=.14*blink;eyeR.scale.y=.14*blink;pupilL.scale.y=.08*blink;pupilR.scale.y=.08*blink;
+      for(const face of facialMorphTargets){
+        const n=face.name;
+        if(/blink|eye.?close|eyes.?closed/i.test(n)) face.influences[face.index]=blink<1?1-blink:0;
+        else if(/smile/i.test(n)) face.influences[face.index]=mood==='happy'||mood==='proud'?.55:0;
+        else if(/brow|eyebrow/i.test(n)) face.influences[face.index]=mood==='surprised'||mood==='curious'?.35:0;
+      }
       mouth.scale.x=mood==='surprised'?.045:mood==='proud'?.085:.07;
       mouth.position.y=mood==='curious'?1.765:1.78;
       avatar.position.y=baseBob;
