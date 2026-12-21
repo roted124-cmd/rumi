@@ -51,7 +51,7 @@ if (canvas) {
         if (node.isMesh && node.morphTargetDictionary && node.morphTargetInfluences) {
           for (const [name, index] of Object.entries(node.morphTargetDictionary)) {
             const lowerName = name.toLowerCase();
-            if (/mouth|jaw|viseme|phoneme|lip/i.test(lowerName)) {
+            if (/mouth|jaw|viseme|phoneme|lip|^v_/i.test(lowerName)) {
               mouthMorphTargets.push({ influences: node.morphTargetInfluences, name: lowerName, index });
             }
             if (/blink|eye.?close|eyes.?closed|smile|brow|eyebrow/i.test(lowerName)) {
