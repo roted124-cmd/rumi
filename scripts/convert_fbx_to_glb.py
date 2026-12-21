@@ -23,19 +23,30 @@ search_dirs = [fbx_path.parent]
 for p in fbx_path.parent.rglob("*"):
     if p.is_dir() and ("texture" in p.name.lower() or "material" in p.name.lower()):
         search_dirs.append(p)
-for image in bpy.data.images:
-    if image.source == "FILE" and image.filepath:
-        raw = Path(bpy.path.abspath(image.filepath))
-        candidates = [fbx_path.parent / raw.name]
-        candidates.extend(d / raw.name for d in search_dirs)
-        for candidate in candidates:
-            if candidate.is_file():
-                image.filepath = str(candidate)
-                break
-
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 bpy.ops.import_scene.fbx(filepath=str(fbx_path), use_image_search=True)
+
+# Resolve external textures AFTER FBX import (the importer creates bpy.data.images).
+resolved_images = []
+missing_images = []
+for image in bpy.data.images:
+    if image.source == "FILE" and image.filepath:
+        raw = Path(bpy.path.abspath(image.filepath))
+        candidates = [raw, fbx_path.parent / raw.name]
+        candidates.extend(d / raw.name for d in search_dirs)
+        match = next((candidate for candidate in candidates if candidate.is_file()), None)
+        if match:
+            image.filepath = str(match)
+            resolved_images.append(match.name)
+        else:
+            missing_images.append(f"{image.name}: {image.filepath}")
+
+# Pack available images so the exported GLB can carry its textures.
+try:
+    bpy.ops.file.pack_all()
+except Exception as exc:
+    print(f"WARNING: could not pack all images: {exc}")
 
 meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
 armatures = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
