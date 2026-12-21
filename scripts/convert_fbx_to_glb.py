@@ -1,3 +1,5 @@
+"""Convert an FBX character to GLB while reporting rig and facial shape keys."""
+
 import bpy
 import sys
 from pathlib import Path
