@@ -119,7 +119,8 @@ if (canvas) {
     window.addEventListener('rumi-action',e=>{const d=e.detail||{};mode=d.action||'idle';start=performance.now();if(d.mood)mood=d.mood;if(d.text)document.getElementById('avatarSpeech').textContent=d.text;});
     function animate(){
       requestAnimationFrame(animate);
-      const delta=clock.getDelta(); if(modelMixer) modelMixer.update(delta);\n      const t=clock.elapsedTime,p=(performance.now()-start)/1000;
+      const delta=clock.getDelta(); if(modelMixer) modelMixer.update(delta);
+      const t=clock.elapsedTime,p=(performance.now()-start)/1000;
       const baseBob=.035*Math.sin(t*2.2);
       if(t>blinkAt){blinkUntil=t+.13;blinkAt=t+2.2+Math.random()*2.8;}
       const blink=t<blinkUntil?.12:1;eyeL.scale.y=.14*blink;eyeR.scale.y=.14*blink;pupilL.scale.y=.08*blink;pupilR.scale.y=.08*blink;
