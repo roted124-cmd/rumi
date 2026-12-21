@@ -36,16 +36,16 @@ jobs:
           echo "Found source FBX: $FBX"
           find work/source/unpacked -type d -iname '*texture*' -print
 
-      - name: Install Blender and its NumPy dependency
+      - name: Install Blender 4.2 LTS
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender python3-numpy
-          blender --version
-          dpkg -s python3-numpy | grep '^Version:'
+          curl -L --fail --retry 3 "https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          tar -xf /tmp/blender.tar.xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.2.0-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender-4.2.0-linux-x64/blender" --version
 
       - name: Convert FBX to GLB and inspect rig
         run: |
-          blender --background --python scripts/convert_fbx_to_glb.py -- "$FBX_PATH" "$GITHUB_WORKSPACE/work/output/riya.glb" "$GITHUB_WORKSPACE/work/output/inspection.txt"
+          "$RUNNER_TEMP/blender-4.2.0-linux-x64/blender" --background --python scripts/convert_fbx_to_glb.py -- "$FBX_PATH" "$GITHUB_WORKSPACE/work/output/riya.glb" "$GITHUB_WORKSPACE/work/output/inspection.txt"
 
       - name: Upload converted model and inspection report
         uses: actions/upload-artifact@v4
