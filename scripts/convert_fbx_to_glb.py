@@ -25,7 +25,7 @@ for p in fbx_path.parent.rglob("*"):
         search_dirs.append(p)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
-bpy.ops.import_scene.fbx(filepath=str(fbx_path), use_image_search=True)
+bpy.ops.import_scene.fbx(filepath=str(fbx_path))
 
 # Resolve external textures AFTER FBX import (the importer creates bpy.data.images).
 resolved_images = []
