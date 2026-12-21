@@ -2,6 +2,10 @@ name: Convert Riya FBX to GLB
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/convert-riya-model.yml"
+      - "scripts/convert_fbx_to_glb.py"
 
 permissions:
   contents: read
