@@ -56,18 +56,54 @@ if (canvas) {
     const star=new THREE.Mesh(new THREE.OctahedronGeometry(.105,0),mat(0xffd76b,.28,.25));star.position.set(0,1.35,.27);avatar.add(star);
 
     const floor=new THREE.Mesh(new THREE.CircleGeometry(1.35,48),new THREE.MeshBasicMaterial({color:0x7e5ce8,transparent:true,opacity:.13}));floor.rotation.x=-Math.PI/2;floor.position.y=.015;floor.scale.set(1.2,.7,1);scene.add(floor);
-    let mode='idle',start=performance.now();
+    let mode='idle',start=performance.now(),concertOn=false;
     const clock=new THREE.Clock();
+    const concertLights=[new THREE.PointLight(0xff4fa3,0,10),new THREE.PointLight(0x62d9ff,0,10),new THREE.PointLight(0xffd76b,0,10)];
+    concertLights[0].position.set(-2,3,2);concertLights[1].position.set(2,2.5,-1);concertLights[2].position.set(0,4,1);
+    concertLights.forEach(light=>scene.add(light));
+    const stageRing=new THREE.Mesh(new THREE.TorusGeometry(1.05,.025,8,64),new THREE.MeshBasicMaterial({color:0xff8dcc,transparent:true,opacity:.0}));
+    stageRing.rotation.x=Math.PI/2;stageRing.position.y=.035;scene.add(stageRing);
+    function setAction(action,label){
+      mode=action;start=performance.now();
+      if(action==='concert'){concertOn=!concertOn;mode=concertOn?'concert':'idle';}
+      if(label){const speech=document.getElementById('avatarSpeech');if(speech)speech.textContent=label;}
+      window.dispatchEvent(new CustomEvent('rumi-action',{detail:{action:mode}}));
+    }
+    const controls=document.createElement('div');
+    controls.className='rumi-avatar-controls';
+    controls.style.cssText='position:absolute;left:8px;right:8px;bottom:34px;display:flex;justify-content:center;gap:5px;flex-wrap:wrap;z-index:3;pointer-events:auto';
+    const controlStyle='border:1px solid #9b83e8;background:#211b4ddd;color:#fff;border-radius:20px;padding:6px 9px;font:700 10px system-ui;box-shadow:0 3px 12px #08051c88';
+    [['wave','👋 Cześć'],['dance','💃 Taniec'],['walk','🚶 Chód'],['jump','⭐ Skok'],['concert','🎤 Koncert']].forEach(([action,label])=>{
+      const button=document.createElement('button');button.type='button';button.textContent=label;button.style.cssText=controlStyle;
+      button.addEventListener('click',()=>setAction(action,({wave:'Cześć! Hi superstar!',dance:'Let’s dance! 💜',walk:'Walk with me!',jump:'You can do it! ⭐',concert:'Welcome to the Rumi concert! 🎤'})[action]));
+      controls.appendChild(button);
+    });
+    const wrap=canvas.parentElement;if(wrap){if(getComputedStyle(wrap).position==='static')wrap.style.position='relative';wrap.appendChild(controls);}
     function resize(){const w=canvas.clientWidth||360,h=canvas.clientHeight||300;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
     if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize',resize);resize();
     window.addEventListener('rumi-action',e=>{mode=e.detail?.action||'idle';start=performance.now();if(e.detail?.text)document.getElementById('avatarSpeech').textContent=e.detail.text;});
-    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();avatar.position.y=.035*Math.sin(t*2.2);avatar.rotation.y=.08*Math.sin(t*.65);avatar.rotation.x=.018*Math.sin(t*1.4);
+    function animate(){
+      requestAnimationFrame(animate);
+      const t=clock.getElapsedTime(),p=(performance.now()-start)/1000;
+      const baseBob=.035*Math.sin(t*2.2);
+      avatar.position.y=baseBob;
+      avatar.rotation.y=.08*Math.sin(t*.65);
+      avatar.rotation.x=.018*Math.sin(t*1.4);
       leftArm.rotation.z=.05*Math.sin(t*1.7);rightArm.rotation.z=-.05*Math.sin(t*1.7);
-      if(mode==='wave'){const p=(performance.now()-start)/1000;rightArm.rotation.z=-.3-Math.sin(p*10)*.65;if(p>2.3)mode='idle';}
-      if(mode==='celebrate'){const p=(performance.now()-start)/1000;rightArm.rotation.z=-1.1;leftArm.rotation.z=1.1;avatar.rotation.z=.05*Math.sin(p*14);if(p>1.8){mode='idle';avatar.rotation.z=0}}
+      avatar.rotation.z=0;
+      if(mode==='wave'){rightArm.rotation.z=-.3-Math.sin(p*10)*.65;if(p>2.3)mode='idle';}
+      if(mode==='celebrate'){rightArm.rotation.z=-1.1;leftArm.rotation.z=1.1;avatar.rotation.z=.05*Math.sin(p*14);if(p>1.8){mode='idle';avatar.rotation.z=0;}}
+      if(mode==='walk'){leftArm.rotation.z=.42*Math.sin(t*7);rightArm.rotation.z=-.42*Math.sin(t*7);avatar.position.y=.025+Math.abs(Math.sin(t*7))*.045;avatar.rotation.z=.025*Math.sin(t*7);}
+      if(mode==='jump'){avatar.position.y=baseBob+Math.max(0,Math.sin(Math.min(p,1.1)*Math.PI))*0.58;leftArm.rotation.z=.95;rightArm.rotation.z=-.95;if(p>1.2)mode='idle';}
+      if(mode==='dance'){const beat=t*7;avatar.position.y=.04+Math.abs(Math.sin(beat))*.12;avatar.rotation.z=.12*Math.sin(beat);avatar.rotation.y=.24*Math.sin(beat*.5);leftArm.rotation.z=.8*Math.sin(beat);rightArm.rotation.z=-.8*Math.sin(beat+Math.PI*.5);if(p>8){mode='idle';avatar.rotation.z=0;}}
       if(mode==='listen'){avatar.rotation.x=.06;}
       else if(mode!=='celebrate')avatar.rotation.x=.018*Math.sin(t*1.4);
       if(mode==='talk'){mouth.scale.y=.018+.055*Math.abs(Math.sin(t*12));}else mouth.scale.y=.018;
+      const concert=mode==='concert'||concertOn;
+      concertLights.forEach((light,i)=>{light.intensity=concert?(8+5*Math.sin(t*4+i*2)):0;});
+      stageRing.material.opacity=concert?.72:0;
+      if(concert){stageRing.rotation.z=t*.45;rim.intensity=24+10*Math.sin(t*3);}
+      else rim.intensity=18;
       renderer.render(scene,camera);
     }
     animate();
