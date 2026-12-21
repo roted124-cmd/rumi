@@ -22,6 +22,8 @@ if (canvas) {
     const avatar = new THREE.Group(); scene.add(avatar);
     const modelHolder = new THREE.Group(); scene.add(modelHolder);
     let modelMixer = null, modelClips = [], activeModelAction = null;
+    const mouthMorphTargets = [], jawBones = [];
+    let speechActive = false, speechBoundaryPulse = 0;
     function playModelAction(action) {
       if (!modelMixer || !modelClips.length) return;
       const keys = action === 'wave' ? ['wave','hello','greet'] :
@@ -44,6 +46,19 @@ if (canvas) {
       root.scale.setScalar(2.7 / height);
       root.position.set(-center.x * root.scale.x, -bounds.min.y * root.scale.y, -center.z * root.scale.z);
       modelHolder.add(root);
+      // Collect facial morph targets and jaw bones exposed by the GLB.
+      root.traverse(node => {
+        if (node.isMesh && node.morphTargetDictionary && node.morphTargetInfluences) {
+          for (const [name, index] of Object.entries(node.morphTargetDictionary)) {
+            if (/mouth|jaw|viseme|phoneme|lip/i.test(name)) {
+              mouthMorphTargets.push({ influences: node.morphTargetInfluences, name: name.toLowerCase(), index });
+            }
+          }
+        }
+        if (node.isBone && /jaw|mandible/i.test(node.name)) {
+          jawBones.push({ bone: node, baseX: node.rotation.x });
+        }
+      });
       modelClips = gltf.animations || [];
       if (modelClips.length) {
         modelMixer = new THREE.AnimationMixer(root);
@@ -117,10 +132,22 @@ if (canvas) {
     function resize(){const w=canvas.clientWidth||360,h=canvas.clientHeight||300;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
     if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize',resize);resize();
     window.addEventListener('rumi-action',e=>{const d=e.detail||{};mode=d.action||'idle';start=performance.now();if(d.mood)mood=d.mood;if(d.text)document.getElementById('avatarSpeech').textContent=d.text;});
+    window.addEventListener('rumi-speech',e=>{speechActive=!!(e.detail&&e.detail.active);if(speechActive){mode='talk';start=performance.now();}});
+    window.addEventListener('rumi-speech-boundary',()=>{speechBoundaryPulse=1;});
     function animate(){
       requestAnimationFrame(animate);
       const delta=clock.getDelta(); if(modelMixer) modelMixer.update(delta);
       const t=clock.elapsedTime,p=(performance.now()-start)/1000;
+      speechBoundaryPulse=Math.max(0,speechBoundaryPulse-delta*3.5);
+      const lipLevel=speechActive?(0.12+0.58*(0.5+0.5*Math.sin(t*17))+0.22*speechBoundaryPulse):0;
+      for(const target of mouthMorphTargets){
+        const n=target.name;
+        const isOpen=/mouth.?open|jaw.?open|viseme.?aa|viseme.?oh|phoneme.?aa/i.test(n);
+        const isWide=/viseme.?ee|viseme.?ih|mouth.?wide/i.test(n);
+        const isRound=/viseme.?ou|viseme.?oo|mouth.?pucker/i.test(n);
+        target.influences[target.index]=speechActive?(isOpen?lipLevel:isWide?lipLevel*.42:isRound?lipLevel*.28:0):0;
+      }
+      for(const jaw of jawBones) jaw.bone.rotation.x=jaw.baseX+(speechActive?lipLevel*.16:0);
       const baseBob=.035*Math.sin(t*2.2);
       if(t>blinkAt){blinkUntil=t+.13;blinkAt=t+2.2+Math.random()*2.8;}
       const blink=t<blinkUntil?.12:1;eyeL.scale.y=.14*blink;eyeR.scale.y=.14*blink;pupilL.scale.y=.08*blink;pupilR.scale.y=.08*blink;
