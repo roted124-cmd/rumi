@@ -27,7 +27,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip gdown
           mkdir -p work/source work/output
-          gdown --id 13RY7ZFgbOI12-nJFXNBzqVjgPEwX-Sov -O work/source/source.zip
+          gdown 'https://drive.google.com/uc?id=13RY7ZFgbOI12-nJFXNBzqVjgPEwX-Sov' -O work/source/source.zip
           test -s work/source/source.zip
           unzip -q work/source/source.zip -d work/source/unpacked
           FBX="$(find work/source/unpacked -type f -iname '*.fbx' | head -n 1)"
