@@ -1,0 +1,98 @@
+/* RUMI WORLD — cinematic mobile-first redesign */
+:root{
+ --bg:#080914;--panel:#15152a;--panel2:#211b3c;--ink:#fff8ff;--muted:#c0b9d1;
+ --purple:#b99aff;--pink:#ff8dc9;--cyan:#83e8f4;--gold:#ffd978;--line:#ffffff20;
+ --green:#77e4be;--shadow:0 24px 70px #03020b99;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 50% -12%,#563b83 0,transparent 42%),
+  radial-gradient(ellipse at 100% 42%,#182e51 0,transparent 36%),
+  linear-gradient(160deg,#090a19 0%,#111127 48%,#090d1c 100%);
+ color:var(--ink);font-family:Nunito,"Trebuchet MS",system-ui,sans-serif;
+ min-height:100vh;overflow-x:hidden
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.34;
+ background-image:radial-gradient(1px 1px at 12% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 78% 12%,#ffd9f1 98%,transparent),radial-gradient(1px 1px at 42% 48%,#fff 98%,transparent),radial-gradient(1px 1px at 88% 73%,#b5eaff 98%,transparent),radial-gradient(2px 2px at 23% 82%,#fff 98%,transparent);
+ background-size:240px 230px,310px 280px,190px 220px,270px 250px,340px 310px}
+.app-shell{max-width:1180px;padding:0 22px;margin:auto}
+.topbar{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+.brand{gap:12px;font-size:23px;letter-spacing:1.6px}
+.brand-mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#ff9dcc,#9c76ff 60%,#61dbe9);box-shadow:0 0 32px #c58bff66;color:#261437}
+.brand small{color:#c6b8e9;font-size:8px;letter-spacing:2.5px}
+.streak{background:#ffffff0d;border:1px solid #ffffff24;color:#ffe39a;padding:9px 14px}
+.icon-btn{border-radius:50%;background:#ffffff0d;border-color:#ffffff26}
+.hero{
+ margin:18px 0 24px;min-height:450px;padding:36px 42px;
+ display:grid;grid-template-columns:1fr minmax(300px,44%);align-items:center;gap:12px;
+ border:1px solid #d5b3ff4a;border-radius:32px;overflow:hidden;position:relative;
+ background:linear-gradient(112deg,#201735f5 0%,#30204df2 43%,#192e50f0 100%);
+ box-shadow:var(--shadow),inset 0 1px #ffffff26
+}
+.hero:before{content:"";position:absolute;width:480px;height:480px;right:9%;top:-250px;border-radius:50%;border:1px solid #ffffff26;box-shadow:0 0 0 36px #ffffff08,0 0 0 82px #ffffff06,0 0 0 132px #ffffff04}
+.hero:after{content:"✦";position:absolute;right:43%;top:16%;font-size:22px;color:#ffe5a7;filter:drop-shadow(0 0 12px #ffe5a7);animation:starFloat 4s ease-in-out infinite}
+.hero-copy{z-index:2;max-width:540px}
+.hero .eyebrow{color:#e1c5ff;font-size:10px;letter-spacing:2.5px}
+.hero h1{font-size:clamp(34px,5vw,58px);letter-spacing:-1.6px;line-height:1.02;margin:16px 0}
+.hero h1 em{background:linear-gradient(90deg,#ffb2d8,#d4b8ff 55%,#a5efff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p{font-size:15px;line-height:1.65;color:#e0d9ef;max-width:420px}
+.primary{border-radius:999px;padding:15px 24px;background:linear-gradient(100deg,#ff9fca,#d0a8ff 58%,#9be9f3);color:#24152f;box-shadow:0 9px 30px #e58bce3d;font-size:14px;transition:transform .2s,filter .2s}
+.primary:active,.secondary:active{transform:scale(.97)}
+.avatar-wrap{width:100%;height:380px;max-width:430px;justify-self:center;position:relative}
+.avatar-glow{inset:12% 7% 3%;background:radial-gradient(ellipse,#c18bff88 0%,#6a5bd344 44%,#3ad9ec12 68%,transparent 76%);filter:blur(20px)}
+#rumiCanvas{filter:drop-shadow(0 20px 24px #05030d99)}
+.speech{top:7%;right:0;border-radius:20px 20px 5px 20px;padding:11px 15px;background:#fff8ff;color:#352344;font-size:12px;box-shadow:0 8px 26px #05030d66;max-width:180px}
+.avatar-label{bottom:1%;font-size:9px;letter-spacing:1.8px;color:#e4d8ff}
+.stats-grid{gap:12px;margin:0 0 34px}
+.stat{border-radius:18px;padding:15px 18px;background:linear-gradient(145deg,#ffffff12,#ffffff06);border:1px solid #ffffff1b;box-shadow:inset 0 1px #ffffff0b}
+.stat span{font-size:25px}.stat strong{font-size:23px;color:#fff}.stat small{color:#c6bdd9}
+.section-head{margin:34px 2px 16px;align-items:center}
+.section-head .eyebrow{color:#d2aaff}
+.section-head h2,.practice-text h2{font-size:26px;letter-spacing:-.4px}
+.level-pill{background:#ffffff0c;border:1px solid #c7a6ff4a;color:#e3ceff;font-size:9px;letter-spacing:1.2px}
+.mission-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.mission{min-height:166px;border-radius:22px;padding:18px;background:linear-gradient(145deg,#24203d,#15182f 78%);border:1px solid #ffffff20;box-shadow:0 12px 30px #03040d55;transition:transform .2s,border-color .2s,background .2s}
+.mission:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,#ffffff0b,transparent 55%);pointer-events:none}
+.mission:hover{transform:translateY(-5px);border-color:#d4a9ff88;background:linear-gradient(145deg,#33264e,#18223c)}
+.mission .emoji{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#ffffff20,#ffffff08);border:1px solid #ffffff18;font-size:29px}
+.mission h3{font-size:15px;margin:13px 0 5px}
+.mission p{font-size:12px;line-height:1.45;color:#c2bad4}
+.mission .done{color:#8ef0c8}
+.practice-card{border-radius:24px;padding:22px;background:linear-gradient(110deg,#292047,#202341 65%,#17334a);border:1px solid #a68ae344;box-shadow:0 14px 36px #02030b55}
+.practice-icon{width:62px;height:62px;border-radius:19px;background:#ffffff10;border:1px solid #ffffff25;font-size:29px}
+.practice-text p{font-size:13px;line-height:1.5;color:#d0c8e0}
+.secondary{border-radius:999px;background:#f4eaff;color:#38234d;padding:13px 19px}
+.progress-card{border-radius:22px;background:linear-gradient(145deg,#1b1b35,#12192d);border-color:#ffffff20;box-shadow:0 12px 32px #02030b55}
+.progress-track{height:11px;background:#ffffff16}.progress-track div{background:linear-gradient(90deg,#9f7cff,#ff9dcc,#8ce8ec)}
+.day{background:#ffffff0d;border:1px solid #ffffff10}.day.active{background:#51325a;border-color:#ff9dcc66}
+footer{color:#a49ab9;line-height:1.8;padding:12px 0 28px}
+.modal{background:#17162e;border:1px solid #c5a5ff55;border-radius:26px;box-shadow:0 30px 100px #000d}
+.modal::backdrop{background:#05040dd9;backdrop-filter:blur(8px)}
+.modal-head h2{font-size:24px}
+.quiz,.word{background:#24213f;border-color:#ffffff20;border-radius:16px}
+.answer{background:#2b2949;border-color:#ffffff26;border-radius:12px}
+.answer.correct{background:#17483e}.answer.wrong{background:#512940}
+.chat-log{background:#0e1022;border-color:#ffffff20}
+.bubble.rumi{background:#30234d}.bubble.me{background:#f1ddff;color:#30203d}
+.chat-controls input,.pin-row input,.parent-modal input{background:#0e1022;border-color:#ffffff2b}
+.mic-btn,.send-btn{border-radius:50%;width:48px;height:48px}
+@keyframes starFloat{0%,100%{transform:translateY(0) rotate(0);opacity:.7}50%{transform:translateY(-12px) rotate(18deg);opacity:1}}
+@media(max-width:760px){
+ .app-shell{padding:0 14px}.topbar{height:66px}
+ .hero{grid-template-columns:1fr;gap:0;min-height:0;padding:27px 22px 18px;border-radius:26px}
+ .hero-copy{max-width:none}.hero h1{font-size:clamp(32px,8vw,43px);margin:12px 0}
+ .hero p{font-size:13px;max-width:330px}.hero .primary{padding:13px 21px}
+ .avatar-wrap{width:min(100%,390px);height:300px;margin-top:-3px}
+ .hero:before{right:-20%;top:25%;width:360px;height:360px}
+ .hero:after{right:13%;top:49%}
+ .stats-grid{gap:7px;margin:0 0 27px}.stat{padding:11px 9px;grid-template-columns:27px 1fr;border-radius:15px}.stat span{font-size:20px}.stat strong{font-size:19px}.stat small{font-size:10px}
+ .section-head{margin-top:27px}.section-head h2{font-size:23px}.level-pill{font-size:8px;padding:7px 9px}
+ .mission-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .mission{min-height:150px;padding:14px;border-radius:18px}.mission .emoji{width:46px;height:46px;font-size:25px}.mission h3{font-size:14px}
+ .practice-card{padding:16px;gap:12px}.practice-icon{width:50px;height:50px}.practice-text{min-width:calc(100% - 65px)}.practice-text h2{font-size:20px}.practice-card .secondary{margin-left:62px}
+ .week{gap:4px}.day{font-size:9px;padding:7px 1px}
+}
+@media(max-width:390px){.hero{padding:23px 17px 15px}.avatar-wrap{height:265px}.hero h1{font-size:31px}.level-pill{max-width:132px;text-align:center;line-height:1.35}.mission{padding:12px}.mission p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
