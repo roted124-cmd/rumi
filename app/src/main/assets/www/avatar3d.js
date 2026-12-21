@@ -142,6 +142,38 @@ if (canvas) {
       if(mode==='pose'){rightArm.rotation.z=-.85;leftArm.rotation.z=.25;avatar.rotation.y=.18;if(p>2.5){mode='idle';avatar.rotation.y=0;}}
       else if(mode!=='celebrate')avatar.rotation.x=.018*Math.sin(t*1.4);
       if(mode==='talk'){mouth.scale.y=.018+.055*Math.abs(Math.sin(t*12));}else mouth.scale.y=.018;
+      // The imported GLB replaces the procedural avatar, so animate its holder too.
+      // This fallback works even when the downloaded GLB contains no animation clips.
+      modelHolder.position.y=.025*Math.sin(t*2.2);
+      modelHolder.rotation.set(0,.045*Math.sin(t*.65),0);
+      if(mode==='wave'){
+        modelHolder.rotation.y=.12*Math.sin(p*8);
+        modelHolder.rotation.z=.045*Math.sin(p*10);
+      } else if(mode==='dance'){
+        const beat=t*7;
+        modelHolder.position.y=.04+Math.abs(Math.sin(beat))*.16;
+        modelHolder.rotation.y=.28*Math.sin(beat*.5);
+        modelHolder.rotation.z=.13*Math.sin(beat);
+      } else if(mode==='walk'){
+        modelHolder.position.y=.025+Math.abs(Math.sin(t*7))*.07;
+        modelHolder.rotation.y=.12*Math.sin(t*7);
+        modelHolder.rotation.z=.035*Math.sin(t*7);
+      } else if(mode==='jump'){
+        modelHolder.position.y=.025+Math.max(0,Math.sin(Math.min(p,1.1)*Math.PI))*.62;
+        modelHolder.rotation.z=.035*Math.sin(p*9);
+      } else if(mode==='concert'||mode==='cheer'||mode==='celebrate'){
+        modelHolder.position.y=.04+Math.abs(Math.sin(p*7))*.13;
+        modelHolder.rotation.y=.16*Math.sin(p*4);
+        modelHolder.rotation.z=.055*Math.sin(p*12);
+      } else if(mode==='pose'){
+        modelHolder.rotation.y=.2;
+        modelHolder.rotation.z=.025;
+      } else if(mode==='listen'){
+        modelHolder.rotation.x=.045;
+        modelHolder.rotation.z=.025;
+      } else if(mode==='talk'){
+        modelHolder.position.y=.02+.012*Math.abs(Math.sin(t*12));
+      }
       const concert=mode==='concert'||concertOn;
       concertLights.forEach((light,i)=>{light.intensity=concert?(8+5*Math.sin(t*4+i*2)):0;});
       stageRing.material.opacity=concert?.72:0;
