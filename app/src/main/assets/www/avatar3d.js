@@ -22,7 +22,7 @@ if (canvas) {
     const avatar = new THREE.Group(); scene.add(avatar);
     const modelHolder = new THREE.Group(); scene.add(modelHolder);
     let modelMixer = null, modelClips = [], activeModelAction = null;
-    const mouthMorphTargets = [], jawBones = [], facialMorphTargets = [];
+    const mouthMorphTargets = [], jawBones = [], facialMorphTargets = [], idleBones = [];
     let speechActive = false, speechBoundaryPulse = 0;
     function playModelAction(action) {
       if (!modelMixer || !modelClips.length) return;
@@ -59,8 +59,11 @@ if (canvas) {
             }
           }
         }
-        if (node.isBone && /jaw|mandible/i.test(node.name)) {
-          jawBones.push({ bone: node, baseX: node.rotation.x });
+        if (node.isBone) {
+          if (/jaw|mandible/i.test(node.name)) jawBones.push({ bone: node, baseX: node.rotation.x });
+          if (/head|neck|spine2|spine_02|chest/i.test(node.name)) {
+            idleBones.push({ bone: node, name: node.name.toLowerCase(), baseX: node.rotation.x, baseY: node.rotation.y, baseZ: node.rotation.z });
+          }
         }
       });
       modelClips = gltf.animations || [];
@@ -181,8 +184,16 @@ if (canvas) {
       if(mode==='talk'){mouth.scale.y=.018+.055*Math.abs(Math.sin(t*12));}else mouth.scale.y=.018;
       // The imported GLB replaces the procedural avatar, so animate its holder too.
       // This fallback works even when the downloaded GLB contains no animation clips.
-      modelHolder.position.y=.025*Math.sin(t*2.2);
-      modelHolder.rotation.set(0,.045*Math.sin(t*.65),0);
+      modelHolder.position.y=.045*Math.sin(t*1.7);
+      modelHolder.rotation.set(.012*Math.sin(t*.8),.075*Math.sin(t*.55),.012*Math.sin(t*.7));
+      // Visible idle life: gentle breathing-like sway and small head/neck motion.
+      for (const part of idleBones) {
+        const head = /head/.test(part.name), neck = /neck/.test(part.name), torso = /spine|chest/.test(part.name);
+        const amount = head ? 1 : neck ? .55 : .22;
+        part.bone.rotation.x = part.baseX + amount * .018 * Math.sin(t * 1.15 + .35);
+        part.bone.rotation.y = part.baseY + amount * .028 * Math.sin(t * .62 + .8);
+        part.bone.rotation.z = part.baseZ + (head ? .018 : torso ? .006 : .01) * Math.sin(t * .48);
+      }
       if(mode==='wave'){
         modelHolder.rotation.y=.12*Math.sin(p*8);
         modelHolder.rotation.z=.045*Math.sin(p*10);
