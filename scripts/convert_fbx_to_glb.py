@@ -42,7 +42,25 @@ for image in bpy.data.images:
         else:
             missing_images.append(f"{image.name}: {image.filepath}")
 
-# Pack available images so the exported GLB can carry its textures.
+# Downscale oversized textures for a mobile-friendly GLB, preserving aspect ratio.
+# 1024 px is a practical balance for a character shown in a phone-sized viewport.
+MAX_TEXTURE_SIZE = 1024
+optimized_images = []
+for image in bpy.data.images:
+    if image.source != "FILE" or image.type == "RENDER_RESULT":
+        continue
+    try:
+        image.reload()
+        width, height = image.size[:]
+        if width > MAX_TEXTURE_SIZE or height > MAX_TEXTURE_SIZE:
+            scale = min(MAX_TEXTURE_SIZE / width, MAX_TEXTURE_SIZE / height)
+            new_width = max(1, round(width * scale))
+            new_height = max(1, round(height * scale))
+            image.scale(new_width, new_height)
+            optimized_images.append(f"{image.name}: {width}x{height} -> {new_width}x{new_height}")
+        image.pack()
+    except Exception as exc:
+        print(f"WARNING: could not optimize/pack {image.name}: {exc}")
 try:
     bpy.ops.file.pack_all()
 except Exception as exc:
@@ -61,7 +79,10 @@ report = [
     f"Mesh objects: {len(meshes)}",
     f"Armatures: {len(armatures)}",
     f"Animation actions: {len(actions)}",
-    f"Shape keys (excluding Basis): {len(shape_keys)}",
+    f"Shape keys (excluding Basis, counted across meshes): {len(shape_keys)}",
+    f"Unique shape key names: {len(set(shape_keys))}",
+    f"Optimized textures: {len(optimized_images)}",
+    "Texture optimization details: " + ("; ".join(optimized_images) or "none"),
     "Armature names: " + (", ".join(o.name for o in armatures) or "NONE"),
     "Shape key names: " + (", ".join(shape_keys[:100]) or "NONE"),
     "Action names: " + (", ".join(a.name for a in actions) or "NONE"),
