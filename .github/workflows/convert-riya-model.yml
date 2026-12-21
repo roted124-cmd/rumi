@@ -42,6 +42,25 @@ jobs:
           sudo apt-get install -y blender
           blender --version
 
+      - name: Install NumPy for Blender Python
+        run: |
+          BLENDER_PY="$(blender --background --python-expr "import sys; print(sys.executable)" 2>&1 | grep -E '^/.*/python[0-9.]*
+      - name: Upload converted model and inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: rumi-riya-glb-candidate
+          path: |
+            work/output/riya.glb
+            work/output/inspection.txt
+          if-no-files-found: error
+          retention-days: 14
+ | tail -n 1)"
+          echo "Blender Python: $BLENDER_PY"
+          test -x "$BLENDER_PY"
+          "$BLENDER_PY" -m ensurepip --upgrade
+          "$BLENDER_PY" -m pip install --upgrade pip numpy
+          "$BLENDER_PY" -c "import numpy; print('NumPy', numpy.__version__)"
+
       - name: Convert FBX to GLB and inspect rig
         run: |
           blender --background --python scripts/convert_fbx_to_glb.py -- "$FBX_PATH" "$GITHUB_WORKSPACE/work/output/riya.glb" "$GITHUB_WORKSPACE/work/output/inspection.txt"
