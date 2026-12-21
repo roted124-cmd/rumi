@@ -29,7 +29,7 @@ let data=load(),current=null,quizDone=false;
 let chatHistory=[];
 function save(){localStorage.setItem("rumi20",JSON.stringify(data));render()}
 function avatar(action,text){window.dispatchEvent(new CustomEvent("rumi-action",{detail:{action,text}}));if(text)$("#avatarSpeech").textContent=text}
-function speak(word,lang="en-US"){if(!("speechSynthesis" in window)){return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang=lang;u.rate=.82;u.pitch=1.08;u.onstart=()=>avatar("talk",word);u.onend=()=>avatar("idle","Hi! I'm Rumi! 💜");speechSynthesis.speak(u)}
+function speak(word,lang="en-US"){if(!("speechSynthesis" in window)){return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang=lang;u.rate=.82;u.pitch=1.08;u.onstart=()=>{avatar("talk",word);window.dispatchEvent(new CustomEvent("rumi-speech",{detail:{active:true,text:word}}))};u.onboundary=e=>window.dispatchEvent(new CustomEvent("rumi-speech-boundary",{detail:{charIndex:e.charIndex,charLength:e.charLength}}));u.onend=()=>{window.dispatchEvent(new CustomEvent("rumi-speech",{detail:{active:false}}));avatar("idle","Hi! I'm Rumi! 💜")};u.onerror=()=>{window.dispatchEvent(new CustomEvent("rumi-speech",{detail:{active:false}}));avatar("idle")};speechSynthesis.speak(u)}
 function allWords(){return missions.flatMap(m=>m.words.map(w=>({id:m.id+":"+w[1],mission:m.id,emoji:w[0],en:w[1],pl:w[2]})))}
 function dueWords(){const now=Date.now();return allWords().filter(w=>{const r=data.reviews[w.id];return !!r&&(!r.due||r.due<=now)})}
 function dayStamp(){return new Date().toISOString().slice(0,10)}
