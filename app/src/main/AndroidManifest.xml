@@ -3,6 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <application
+        android:testOnly="false"
         android:allowBackup="false"
         android:label="RUMI 33 — English Star Academy"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
