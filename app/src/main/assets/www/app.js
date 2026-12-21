@@ -89,19 +89,19 @@ async function sendChat(){
  input.value="";addBubble(msg,"me");
  const send=$("#sendChat");send.disabled=true;$("#voiceStatus").textContent="Rumi układa odpowiedź…";
  chatHistory.push({role:"user",content:msg});chatHistory=chatHistory.slice(-10);
- let answer="";
+ let answer="",usedAI=false;
  if(data.aiEndpoint){
   try{
    const endpoint=data.aiEndpoint.replace(/\/$/,"");
    const response=await fetch(endpoint+"/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:chatHistory}),signal:AbortSignal.timeout(18000)});
    const payload=await response.json();if(!response.ok)throw new Error(payload.error||"AI offline");
-   answer=String(payload.reply||"").slice(0,700);if(!answer)throw new Error("Pusta odpowiedź");
+   answer=String(payload.reply||"").slice(0,700);if(!answer)throw new Error("Pusta odpowiedź");usedAI=true;
   }catch(err){$("#voiceStatus").textContent="AI jest chwilowo niedostępne — Rumi przełącza się na ćwiczenia lokalne.";}
  }
  if(!answer){const hit=replies.find(x=>x.test.test(msg));answer=hit?`${hit.en}\n${hit.pl}`:`Good try, superstar! 🌟 Let's practise: say "I like..." or "My name is..."\nDobra próba! Spróbuj powiedzieć „I like...” albo „My name is...”.`;}
  chatHistory.push({role:"assistant",content:answer});chatHistory=chatHistory.slice(-10);
  addBubble(answer,"rumi");const english=answer.split("\n")[0];speak(english);send.disabled=false;
- if(data.aiEndpoint)$("#voiceStatus").textContent="Rumi jest gotowa na kolejną rozmowę.";
+ if(data.aiEndpoint)$("#voiceStatus").textContent=usedAI?"Rumi jest gotowa na kolejną rozmowę.":"AI niedostępne — odpowiedź pochodzi z lokalnych ćwiczeń.";
 }
 $("#sendChat").onclick=sendChat;$("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat()});
 let recognition=null;$("#micBtn").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("#voiceStatus").textContent="Ta wersja Android WebView nie udostępnia rozpoznawania mowy. Możesz wpisać odpowiedź.";return}if(recognition){recognition.stop();recognition=null;return}recognition=new SR();recognition.lang="en-US";recognition.interimResults=false;$("#voiceStatus").textContent="Rumi słucha... Say something in English!";avatar("listen","I'm listening! 👂");recognition.onresult=e=>{$("#chatInput").value=e.results[0][0].transcript;$("#voiceStatus").textContent="Usłyszałam! Sprawdź tekst i naciśnij Wyślij."};recognition.onerror=()=>$("#voiceStatus").textContent="Nie udało się rozpoznać głosu. Spróbuj ponownie.";recognition.onend=()=>{recognition=null;avatar("idle")};recognition.start()};
