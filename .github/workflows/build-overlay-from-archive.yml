@@ -1,0 +1,76 @@
+name: Build RUMI overlay APK from uploaded source archive
+
+on:
+  push:
+    paths:
+      - '.github/workflows/build-overlay-from-archive.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-overlay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract the uploaded RUMI source archive
+        run: |
+          test -f rumi-overlay-glb-update.zip
+          unzip -q rumi-overlay-glb-update.zip -d /tmp/rumi-source
+          test -f /tmp/rumi-source/rumi-main/android/app/src/main/AndroidManifest.xml
+          test -f /tmp/rumi-source/rumi-main/android/app/src/main/java/pl/roted186/rumi/RumiOverlayService.java
+          test -f /tmp/rumi-source/rumi-main/android/app/src/main/java/pl/roted186/rumi/RumiOverlayPlugin.java
+          grep -q 'SYSTEM_ALERT_WINDOW' /tmp/rumi-source/rumi-main/android/app/src/main/AndroidManifest.xml
+          grep -q 'RumiOverlayPlugin' /tmp/rumi-source/rumi-main/android/app/src/main/java/pl/roted186/rumi/MainActivity.java
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: /tmp/rumi-source/rumi-main/package-lock.json
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+
+      - name: Install web dependencies
+        working-directory: /tmp/rumi-source/rumi-main
+        run: npm ci
+
+      - name: Build web app and overlay renderer
+        working-directory: /tmp/rumi-source/rumi-main
+        run: npm run build
+
+      - name: Sync Capacitor Android assets
+        working-directory: /tmp/rumi-source/rumi-main
+        run: npx cap sync android
+
+      - name: Verify native overlay permissions and service in merged manifest
+        working-directory: /tmp/rumi-source/rumi-main
+        run: |
+          ./android/gradlew --no-daemon -p android :app:processDebugMainManifest
+          grep -R -q 'android.permission.SYSTEM_ALERT_WINDOW' android/app/build/intermediates/merged_manifests/debug
+          grep -R -q 'RumiOverlayService' android/app/build/intermediates/merged_manifests/debug
+
+      - name: Build debug APK with native floating avatar
+        working-directory: /tmp/rumi-source/rumi-main/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload overlay APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rumi-floating-pet-debug
+          path: /tmp/rumi-source/rumi-main/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
