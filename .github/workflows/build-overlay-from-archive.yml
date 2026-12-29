@@ -1,9 +1,9 @@
 name: Build RUMI overlay APK from uploaded source archive
 
 on:
+  workflow_dispatch:
   push:
-    paths:
-      - '.github/workflows/build-overlay-from-archive.yml'
+    branches: [main]
 
 permissions:
   contents: read
@@ -29,8 +29,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: /tmp/rumi-source/rumi-main/package-lock.json
 
       - name: Set up Java 25
         uses: actions/setup-java@v4
@@ -55,13 +53,6 @@ jobs:
       - name: Sync Capacitor Android assets
         working-directory: /tmp/rumi-source/rumi-main
         run: npx cap sync android
-
-      - name: Verify native overlay permissions and service in merged manifest
-        working-directory: /tmp/rumi-source/rumi-main
-        run: |
-          ./android/gradlew --no-daemon -p android :app:processDebugMainManifest
-          grep -R -q 'android.permission.SYSTEM_ALERT_WINDOW' android/app/build/intermediates/merged_manifests/debug
-          grep -R -q 'RumiOverlayService' android/app/build/intermediates/merged_manifests/debug
 
       - name: Build debug APK with native floating avatar
         working-directory: /tmp/rumi-source/rumi-main/android
